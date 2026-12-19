@@ -29,8 +29,11 @@ valid after later insertions.
 
 The projection to `GooseStoredBindings.Binding` retains every encoded payload
 and directly reuses the earlier indexed-record preservation theorem. Lookup
-correspondence has an explicit injective name-coding premise; this does not
-equate the earlier four-action checker with compound-expression typing.
+correspondence needs a name coding injective on the compared names. The
+concrete radix-257 `nameKey`, the fold used by the Quint model, is proved
+injective for codes below 257, which covers the declared ASCII domain, so its
+lookup theorems carry no injectivity premise. This does not equate the earlier
+four-action checker with compound-expression typing.
 
 [PR #7](https://github.com/larsbx/Lean-Goose/pull/7) merged those results through
 `8ded5c39faa52ad58743d7c5fdfe09049398ed62`. The extended sixth scope proves
@@ -60,9 +63,9 @@ case up to conversion, and proves immediate zeta preservation.
    admissible environment, context, and term hypotheses. Prove normalization
    for all inputs in the specified typed fragment and existence of enough
    successful fuel.
-3. **Concrete record and name representation.** Discharge injectivity for the
-   chosen concrete name encoding over its declared ASCII domain and connect
-   structural encoded records to native DAG IDs and lookup. Keep exact record
+3. **Concrete record representation.** Name-key injectivity over the declared
+   ASCII domain is proved. Connect structural encoded records to native DAG IDs
+   and lookup, and relate native name handling to `nameKey`. Keep exact record
    preservation separate from a simulation of the older abstract action model.
 4. **Native semantic refinement.** Relate the proved model transitions to the
    actual Goose inference, validation, conversion, binding lookup, lifting and
