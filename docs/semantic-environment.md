@@ -62,8 +62,8 @@ need this premise are formulated without it. Fatal scope or model budget
 exhaustion stops the suffix according to the unchanged typing model. No native
 resource accounting is inferred from the model budget.
 
-The required inventory is **88 named Lean theorems**, including 27 on
-inferred-field scope and 24 on [typed context weakening](context-weakening.md)
+The required inventory is **101 named Lean theorems**, including 27 on
+inferred-field scope, 13 on name domains and the concrete name key, and 24 on [typed context weakening](context-weakening.md)
 and its controls. Required theorem closures are empty. The gate audits all
 three namespaces, including private lemmas. See
 [`SemanticEnvironmentAudit.lean`](../formal/lean/SemanticEnvironmentAudit.lean).
@@ -130,15 +130,42 @@ original value, and stored inferred type. Payload and append preservation are
 exact equalities.
 
 The old model names bindings by natural numbers; the typing model uses lists
-of name bytes. The bridge takes `nameCode : List Nat → Nat`. Lookup correspondence
-explicitly requires this function to be injective. Payload and indexed-prefix
-preservation do not need that assumption. This increment does not prove a
-particular wire name encoder injective for every input.
+of name bytes. The bridge takes `nameCode : List Nat → Nat`. Payload and
+indexed-prefix preservation hold for every such function.
 
 `projected_trace_preserves_old_record` directly applies the earlier
 `GooseStoredBindings.bindingAt_append_preserves` theorem to the exact projected
-suffix. `projected_lookup_corresponds` and `projected_trace_preserves_lookup`
-connect both lookup interfaces under the stated name-coding premise.
+suffix. `projected_lookup_corresponds_on` and
+`projected_trace_preserves_lookup_on` connect both lookup interfaces when
+`nameCode` is injective on a declared name domain (`InjectiveOn`) that contains
+the queried name, every name in the starting environment (`NamesIn`) and, for
+traces, every definition name (`DefinitionNamesIn`). `run_final_names_in` shows
+that the final environment of an arbitrary trace stays in that domain. The
+earlier `projected_lookup_corresponds` and `projected_trace_preserves_lookup`
+are the instances whose domain is every name, so they keep their global
+injectivity premise.
+
+### Concrete name key
+
+`nameKey name = name.foldl (fun key byte => 257 * key + byte) 1` is the same
+fold as `nameKey` in `SemanticEnvironment.qnt`. The leading sentinel `1`
+separates names that differ only by leading zero codes.
+
+| Theorem | Statement |
+|---|---|
+| `radix_step_unique` | `r*q₁ + d₁ = r*q₂ + d₂` with both digits below `r` fixes the quotient and the digit |
+| `radix_key_snoc_ne_one` | For `2 ≤ r`, every nonempty key differs from the empty key `1` |
+| `radix_key_injective` | For `2 ≤ r`, `radixKey r` is injective on names whose codes are below `r` |
+| `name_key_injective` | `nameKey` is injective on names whose codes are below 257, which includes every byte string |
+| `ascii_name_key_injective` | The same holds on the replay's ASCII alphabet (codes below 128) |
+| `name_key_collides_outside_digits` | `[0, 257]` and `[1, 0]` share a key, so the digit bound cannot be dropped |
+| `name_key_lookup_corresponds` | Certified lookup correspondence for `nameKey` with no injectivity premise |
+| `name_key_trace_preserves_lookup` | Old lookups survive any trace under `nameKey` with no injectivity premise |
+
+The two `name_key` lookup theorems still require every compared name to have
+codes below 257. Certification does not enforce that bound; the replay parsers
+do, since they accept only nonempty ASCII alphanumeric or underscore names.
+The proofs avoid `propext`, so every new required closure stays empty.
 
 The target model permits arbitrary payload vectors. This bridge uses the full
 expression encoder, including length-framed constant names. It does not identify
@@ -159,8 +186,9 @@ The state invariant checks ordered certificate/record correspondence, exact
 predecessor prefixes, distinct names, old records and lookups, refusal atomicity,
 fatal stopping, and the same semantic observations in the final environment.
 It also checks payload and lookup projection into `StoredBindings`. Sampled
-name coding uses radix 257 with a nonzero leading sentinel; finite checks do
-not discharge the generic Lean injectivity premise.
+name coding uses radix 257 with a nonzero leading sentinel, the fold that Lean's
+`nameKey` defines and proves injective below 257. The finite checks remain
+evidence about their sampled names only.
 
 The gate requires **31 deterministic tests** and **1,000 sampled traces of at
 most eight transitions**, seed `20261123`, on the TypeScript backend. Simulation

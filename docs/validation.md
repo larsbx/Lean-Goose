@@ -223,7 +223,7 @@ execution scopes retain their different meanings.
 
 ### Semantic-environment preservation
 
-The [sixth lane](semantic-environment.md) requires 88 Lean obligations and
+The [sixth lane](semantic-environment.md) requires 101 Lean obligations and
 31 Quint tests, 1,000 samples of at most eight transitions with a four-snapshot
 cap, and the exact old-value corruption witness. In Lean, certified snapshots
 preserve scope and availability of all stored fields. Typed context weakening

@@ -33,6 +33,11 @@ LEAN_OBLIGATIONS = {"GooseSemanticEnvironment." + name for name in (
     "step_environment_prefix", "run_environment_prefix", "project_binding_fields", "project_append",
     "project_successful_insertion", "project_refusal_preserves_records", "projected_lookup_corresponds",
     "projected_trace_preserves_old_record", "projected_trace_preserves_lookup",
+    "step_names_in", "run_final_names_in", "projected_lookup_corresponds_on",
+    "projected_trace_preserves_lookup_on", "radix_step_unique", "radix_key_snoc",
+    "radix_key_snoc_ne_one", "radix_key_injective", "name_key_injective",
+    "ascii_name_key_injective", "name_key_collides_outside_digits",
+    "name_key_lookup_corresponds", "name_key_trace_preserves_lookup",
 )} | {"GooseEnvironmentScope." + name for name in (
     "lookup_values_closed_of_certified",
     "head_preserves_scope",

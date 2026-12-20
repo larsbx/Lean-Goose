@@ -135,10 +135,11 @@ syntax and `HasSort`, `Infers`, `Normalizes`, and `Converts` derivations.
 Lookup-preserving extension weakens these judgments into the current environment;
 all processed snapshots and the final environment preserve certification.
 A projection retains complete encoded records and reuses the earlier
-stored-binding preservation theorem. Lookup correspondence explicitly assumes
-an injective name coding; the older four-action checker is not simulated.
+stored-binding preservation theorem. Lookup correspondence needs a name coding
+injective on the compared names, which the concrete radix-257 `nameKey`
+provides for codes below 257; the older four-action checker is not simulated.
 
-The gate requires 88 Lean theorems, 31 Quint tests, bounded exploration, an
+The gate requires 101 Lean theorems, 31 Quint tests, bounded exploration, an
 exact old-value corruption witness, and 18 native/model histories. Fifteen
 common-reference histories add 69 outcomes per engine. Scope and availability
 hold for all stored fields in certified snapshots. The model defines valid

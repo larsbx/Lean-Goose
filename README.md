@@ -107,7 +107,7 @@ The 44 common-fragment fixtures also compare 59 ordered outcomes per engine
 against the pinned native Lean and OCaml references. Model soundness and finite
 implementation correspondence remain separate claims.
 
-The [semantic-environment lane](docs/semantic-environment.md) requires 88 Lean
+The [semantic-environment lane](docs/semantic-environment.md) requires 101 Lean
 theorems. Each binding has independent typing/conversion derivations in its
 predecessor environment, and every processed snapshot preserves scope and
 availability for all stored fields. Binder-context validity uses the outer
