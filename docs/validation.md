@@ -223,11 +223,13 @@ execution scopes retain their different meanings.
 
 ### Semantic-environment preservation
 
-The [sixth lane](semantic-environment.md) requires 101 Lean obligations and
+The [sixth lane](semantic-environment.md) requires 148 Lean obligations and
 31 Quint tests, 1,000 samples of at most eight transitions with a four-snapshot
 cap, and the exact old-value corruption witness. In Lean, certified snapshots
 preserve scope and availability of all stored fields. Typed context weakening
-transports exact lifted inference and sort levels. Quint checks all fields,
+transports exact lifted inference and sort levels. Parallel reduction is
+confluent, and typed substitution and weak-head subject reduction hold under the
+explicit `TypeNormalization` premise. Quint checks all fields,
 component evaluation equations, and frozen predecessor histories.
 
 Eighteen histories run through the actual Lean and Quint typing replay helpers

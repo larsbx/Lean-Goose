@@ -62,10 +62,11 @@ need this premise are formulated without it. Fatal scope or model budget
 exhaustion stops the suffix according to the unchanged typing model. No native
 resource accounting is inferred from the model budget.
 
-The required inventory is **101 named Lean theorems**, including 27 on
-inferred-field scope, 13 on name domains and the concrete name key, and 24 on [typed context weakening](context-weakening.md)
-and its controls. Required theorem closures are empty. The gate audits all
-three namespaces, including private lemmas. See
+The required inventory is **148 named Lean theorems**, including 27 on
+inferred-field scope, 13 on name domains and the concrete name key, 24 on [typed context weakening](context-weakening.md)
+and its controls, and 47 on [typed substitution and subject reduction](context-weakening.md#typed-substitution-and-subject-reduction).
+Required theorem closures are empty. The gate audits all four namespaces,
+including private lemmas. See
 [`SemanticEnvironmentAudit.lean`](../formal/lean/SemanticEnvironmentAudit.lean).
 
 ## Inferred fields and local contexts
@@ -230,12 +231,11 @@ from the prior 964 outcomes and the fifth scope's 59 outcomes per engine.
 
 ## Remaining obligations
 
-General typed substitution, subject reduction up to conversion, arbitrary
-reduction determinacy, conversion laws, sufficient-budget completeness, and
-normalization of every well-typed term remain open. The
-[context weakening increment](context-weakening.md) proves the substitution
-case for the selected variable and exact immediate zeta preservation. An
-inferred-type sort witness remains an open obligation.
+Normalization of every well-typed term, sufficient-budget completeness and an
+inferred-type sort witness remain open. The
+[typed substitution increment](context-weakening.md#typed-substitution-and-subject-reduction)
+proves confluence of parallel reduction outright, and typed substitution and
+weak-head subject reduction under the explicit `TypeNormalization` premise.
 
 General native inference/reduction/lookup refinement, serializer correctness,
 cache/resource semantics, parser/compiler trust, and full Lean kernel

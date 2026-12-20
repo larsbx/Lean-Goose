@@ -32,8 +32,9 @@ The [semantic-environment specification](semantic-environment.md) gives the sixt
 scope's independent certificates, relational weakening, scope of stored fields,
 binder-context validity, record projection, and additional history comparisons.
 The [context weakening proof](context-weakening.md) transports inference, sort
-derivations, and context validity through arbitrary single-binder insertion.
-The complete required inventory is **232 Lean theorems and 136 Quint tests**,
+derivations, and context validity through arbitrary single-binder insertion,
+and its typed substitution section removes a binder under a normalization
+premise. The complete required inventory is **292 Lean theorems and 136 Quint tests**,
 plus one invariant and one designated negative control per Quint model.
 
 The inventories describe what the gate must execute. They are not a claim that

@@ -49,53 +49,50 @@ These are finite evaluator and native observations of the same examples.
 
 ## Typed substitution and subject reduction
 
-Write the source context as `newer ++ (A :: outer)`, with
-`k = newer.length`. Substitution removes the selected slot. It substitutes
-through each newer annotation at the number of intervening entries, leaving
-the older tail as stored. The proof should start with a valid source context
-and a replacement in `outer` that infers `R` with `Converts E R A`. Deriving
-validity of the transported context requires a sort for each transported newer
-annotation in its new tail. Carry scope and availability for the replacement
-and the terms whose structural scope is used when extending a context.
+[The Lean proof](../formal/lean/TypedSubstitution.lean) works in three layers.
 
-- **Selected variable.** `substitution_hit` already handles this case assuming
-  a valid target prefix. Repeated weakening transports the replacement and
-  its conversion through the newer entries. The inferred replacement type is
-  `lift k 0 R` and it converts to `lift k 0 A`, the substitution of the original
-  lookup type `lift (k + 1) 0 A`.
-- **General derivations.** The intended inference conclusion supplies an
-  actual inferred type convertible to `substitute replacement k T`.
-  The paired sort conclusion retains the level. Binder cases need sort
-  transport in their new tails, and dependent bodies may need context
-  conversion when their annotations are compared through conversion.
-  Application needs to recover a Pi head from the new function type, compare
-  its domain to the argument's inferred type, and relate the corresponding
-  codomains after instantiation. Sort transport similarly needs the sort head
-  at the original numeric level. These steps require compatibility of
-  head reduction and conversion with admissible substitution and the Pi and
-  sort inversion laws on the normal forms used by the derivations. The
-  neutral-head control shows why a blanket equality of substituted head
-  results fails. A typed replacement can expose a redex, so the substituted
-  result may need further reduction.
-- **Literal beta.** `literal_beta_premises` extracts the annotation's sort,
-  the body derivation, the argument inference and its conversion to the
-  domain, and the exact expected codomain `substitute arg 0 bodyType`.
-  The missing proof is typed substitution at these premises. The certified
-  empty-environment control `literal_beta_requires_conversion` checks that
-  the reduct can infer `Sort 1` while the redex infers a let annotation that
-  normalizes to `Sort 1`. Subject reduction therefore needs a typing
-  conclusion up to conversion. A function that first reduces to a lambda
-  additionally needs typed preservation for those function steps and the
-  comparison of the resulting Pi with the original application type.
-- **Immediate zeta.** `zeta_inference` and `zeta_sort` already preserve the
-  exact inferred type and level. The existing let typing rule contains the
-  derivation of the substituted body. Deriving the same property for further
-  weak-head steps needs preservation for those steps. A let formulation that
-  types its body under the annotation would instead use the general
-  substitution theorem to establish the contraction.
+**Confluence, unconditionally.** `Par` is parallel beta/zeta/delta reduction,
+with delta unfolding to the raw stored value. Complete developments (`Develops`)
+give the diamond property, so `ParStar` is confluent whenever lookup values are
+closed. `Joinable` is joinability under `ParStar`. Every `Converts` pair is
+joinable, and two normalizing joinable terms convert (`converts_of_joinable`),
+which also makes `Converts` transitive among normalizing terms. Normal forms of
+the big-step normalizer admit no parallel step.
 
-An inferred-type sort witness remains open for general relational inference.
-Full head or normalization preservation also needs delta, using the certified
-original value derivation and its conversion to the declared type, and the
-dependent congruence cases. The shared-normal-form definition of
-`Converts` makes the necessary normalization witnesses explicit.
+**Normalization, as a premise.** `Converts` asks for a shared result of the
+specific normalizer, and a substitution instance of a convertible pair need not
+normalize. `TypeNormalization E` therefore states, as a hypothesis and not an
+axiom, that inferred types and sorted terms in valid contexts have normal forms.
+It is the open roadmap normalization obligation.
+
+**Substitution and preservation.** Write the source context as
+`newer ++ (A :: outer)` with `k = newer.length`. `substContext r newer`
+substitutes through each newer annotation at the number of intervening entries
+and leaves the older tail as stored. The replacement infers `R` in `outer` with
+`Converts E R A`. The replacement and the substituted term are scoped and
+available, which the proof needs to extend the transported context.
+
+| Endpoint | Conclusion, for a certified environment under `TypeNormalization` |
+| --- | --- |
+| `substitution_context_valid` | `ContextValid` of the source gives `ContextValid` of `substContext r newer ++ outer`. |
+| `typed_substitution` | `Infers E Γ t T` gives an inferred type for `substitute r k t` that is `Joinable` with `substitute r k T`. |
+| `substitution_sort` | `HasSort E Γ t u` gives `HasSort` of `substitute r k t` at the same level `u`. |
+| `weak_head_subject_reduction` | A weak-head beta, zeta or delta step, possibly in function position, preserves inference up to `Converts`. |
+| `head_reduction_subject_reduction` | Every `HeadReduces` result infers a type convertible to the original. |
+| `delta_preservation` | The stored value infers a type that normalizes to the stored inferred field and joins the declared type. |
+
+The application case recovers a Pi head from the transported function type with
+`pi_of_joinable`, compares the argument through the joinable chain, and relates
+the codomains after instantiation by substitutivity of `Par`. Sorts use
+`sort_of_joinable` and keep their exact level. The let case types the substituted
+body directly, as the `Infers` let rule does. The selected variable reuses
+`substitution_hit`.
+
+The substitution conclusion is joinability rather than `Converts` because the
+substituted original type is not known to normalize. Subject reduction compares
+two inferred types in the same valid context, so the premise upgrades its
+conclusion to `Converts`. The `literal_beta_requires_conversion` control shows
+that an exact equality conclusion would be false.
+
+An inferred-type sort witness, normalization itself, sufficient budgets and
+native refinement remain open.

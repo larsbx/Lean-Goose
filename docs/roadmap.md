@@ -48,21 +48,25 @@ The [typed context weakening increment](context-weakening.md) transports exact
 It also preserves context validity, handles the selected-variable substitution
 case up to conversion, and proves immediate zeta preservation.
 
+The [typed substitution increment](context-weakening.md#typed-substitution-and-subject-reduction)
+proves confluence of parallel beta/zeta/delta reduction without premises. Under
+the explicit `TypeNormalization` premise it proves typed substitution with exact
+sort levels and a joinable inferred type, validity of the transported context,
+and subject reduction up to `Converts` for weak-head beta, zeta and delta steps,
+their sequences, and `HeadReduces`. Delta preservation uses the certified
+original value and its stored inferred field.
+
 ## Ordered next proof work
 
-1. **Typed substitution and reduction preservation.**
-   Transport newer annotations across substitution in their outer tails.
-   Establish the head/normalization and conversion laws needed by the Pi,
-   application and sort cases. Prove relational substitution up to conversion,
-   an inferred-type sort witness, and preservation for beta and subsequent
-   reductions after zeta. Relate delta preservation to the original stored
-   type and value.
-2. **Determinacy, conversion and sufficient budgets.** Prove deterministic
-   normal forms and the required conversion laws, then connect derivations to
+1. **Normalization.** Discharge `TypeNormalization`: inferred types and sorted
+   terms in valid contexts of certified environments have normal forms. Prove an
+   inferred-type sort witness. Until then, the typed substitution and subject
+   reduction theorems are conditional on that premise.
+2. **Determinacy, conversion and sufficient budgets.** Connect derivations to
    executable inference/normalization with a sufficient budget. State the
-   admissible environment, context, and term hypotheses. Prove normalization
-   for all inputs in the specified typed fragment and existence of enough
-   successful fuel.
+   admissible environment, context, and term hypotheses, and prove existence of
+   enough successful fuel for the specified typed fragment. Confluence and
+   transitivity of `Converts` among normalizing terms are proved.
 3. **Concrete record representation.** Name-key injectivity over the declared
    ASCII domain is proved. Connect structural encoded records to native DAG IDs
    and lookup, and relate native name handling to `nameKey`. Keep exact record
