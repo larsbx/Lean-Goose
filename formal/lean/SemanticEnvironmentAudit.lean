@@ -1,6 +1,7 @@
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import ContextWeakeningControls
+import TypedSubstitution
 
 open Lean Elab Command
 
@@ -110,7 +111,54 @@ elab "audit_goose_semantic_environment" : command => do
     ``GooseContextWeakening.open_constant_type_breaks_weakening,
     ``GooseContextWeakening.open_delta_value_breaks_reduction_lift,
     ``GooseContextWeakening.literal_beta_requires_conversion,
-    ``GooseContextWeakening.substitution_can_unblock_neutral_head]
+    ``GooseContextWeakening.substitution_can_unblock_neutral_head,
+    ``GooseTypedSubstitution.lift_lift_inside,
+    ``GooseTypedSubstitution.substitute_lift_inside,
+    ``GooseTypedSubstitution.substitute_lift_past,
+    ``GooseTypedSubstitution.substitute_substitute,
+    ``GooseTypedSubstitution.substitute_substitute_top,
+    ``GooseTypedSubstitution.par_refl,
+    ``GooseTypedSubstitution.par_lift,
+    ``GooseTypedSubstitution.par_lift_amount,
+    ``GooseTypedSubstitution.par_substitute,
+    ``GooseTypedSubstitution.develops_exists,
+    ``GooseTypedSubstitution.par_to_development,
+    ``GooseTypedSubstitution.par_diamond,
+    ``GooseTypedSubstitution.par_star_trans,
+    ``GooseTypedSubstitution.par_star_single,
+    ``GooseTypedSubstitution.par_star_confluent,
+    ``GooseTypedSubstitution.par_star_lift,
+    ``GooseTypedSubstitution.par_star_substitute,
+    ``GooseTypedSubstitution.head_reduction_par_star,
+    ``GooseTypedSubstitution.normalization_par_star,
+    ``GooseTypedSubstitution.normal_form_par_fixed,
+    ``GooseTypedSubstitution.normal_form_par_star_fixed,
+    ``GooseTypedSubstitution.joinable_refl,
+    ``GooseTypedSubstitution.joinable_symm,
+    ``GooseTypedSubstitution.joinable_trans,
+    ``GooseTypedSubstitution.joinable_of_par_star,
+    ``GooseTypedSubstitution.joinable_of_converts,
+    ``GooseTypedSubstitution.joinable_substitute,
+    ``GooseTypedSubstitution.joinable_pi_body,
+    ``GooseTypedSubstitution.joinable_normal_forms_equal,
+    ``GooseTypedSubstitution.converts_of_joinable,
+    ``GooseTypedSubstitution.converts_trans,
+    ``GooseTypedSubstitution.pi_of_joinable,
+    ``GooseTypedSubstitution.sort_of_joinable,
+    ``GooseTypedSubstitution.substContext_length,
+    ``GooseTypedSubstitution.substitution_scope_available,
+    ``GooseTypedSubstitution.substitution_inference,
+    ``GooseTypedSubstitution.substitution_sort,
+    ``GooseTypedSubstitution.substitution_context_valid,
+    ``GooseTypedSubstitution.typed_substitution,
+    ``GooseTypedSubstitution.head_reduction_weak_head_steps,
+    ``GooseTypedSubstitution.weak_head_preserves_scope,
+    ``GooseTypedSubstitution.closed_inference_weaken,
+    ``GooseTypedSubstitution.delta_preservation,
+    ``GooseTypedSubstitution.weak_head_subject_reduction,
+    ``GooseTypedSubstitution.weak_head_steps_subject_reduction,
+    ``GooseTypedSubstitution.head_reduction_subject_reduction,
+    ``GooseTypedSubstitution.literal_beta_subject_reduction]
   for name in required do
     match env.find? name with
     | none => throwError "missing semantic_environment obligation: {name}"
@@ -127,7 +175,7 @@ elab "audit_goose_semantic_environment" : command => do
   for (name, info) in env.constants.toList do
     let userName := (privateToUserName? name).getD name
     if (`GooseSemanticEnvironment).isPrefixOf userName || (`GooseEnvironmentScope).isPrefixOf userName ||
-        (`GooseContextWeakening).isPrefixOf userName then
+        (`GooseContextWeakening).isPrefixOf userName || (`GooseTypedSubstitution).isPrefixOf userName then
       declarations := declarations + 1
       if info.isTheorem then theorems := theorems + 1
       let axioms ← collectAxioms name

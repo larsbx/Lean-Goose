@@ -15,6 +15,7 @@ from semantic_environment_negative import counterexample
 
 LEAN_SOURCES = {"formal/lean/EnvironmentScope.lean", "formal/lean/SemanticEnvironment.lean",
                 "formal/lean/ContextWeakening.lean", "formal/lean/ContextWeakeningControls.lean",
+                "formal/lean/TypedSubstitution.lean",
                 "formal/lean/SemanticEnvironmentAudit.lean"}
 QUINT_SOURCES = {"formal/quint/SemanticEnvironment.qnt"}
 IMPLEMENTATIONS = {"tools/check_semantic_environment.py", "tools/semantic_environment_profile.py",
@@ -76,6 +77,54 @@ LEAN_OBLIGATIONS = {"GooseSemanticEnvironment." + name for name in (
     "self_referential_insertion_refused", "unsorted_insertion_refused",
     "open_constant_type_breaks_weakening", "open_delta_value_breaks_reduction_lift",
     "literal_beta_requires_conversion", "substitution_can_unblock_neutral_head",
+)} | {"GooseTypedSubstitution." + name for name in (
+    "lift_lift_inside",
+    "substitute_lift_inside",
+    "substitute_lift_past",
+    "substitute_substitute",
+    "substitute_substitute_top",
+    "par_refl",
+    "par_lift",
+    "par_lift_amount",
+    "par_substitute",
+    "develops_exists",
+    "par_to_development",
+    "par_diamond",
+    "par_star_trans",
+    "par_star_single",
+    "par_star_confluent",
+    "par_star_lift",
+    "par_star_substitute",
+    "head_reduction_par_star",
+    "normalization_par_star",
+    "normal_form_par_fixed",
+    "normal_form_par_star_fixed",
+    "joinable_refl",
+    "joinable_symm",
+    "joinable_trans",
+    "joinable_of_par_star",
+    "joinable_of_converts",
+    "joinable_substitute",
+    "joinable_pi_body",
+    "joinable_normal_forms_equal",
+    "converts_of_joinable",
+    "converts_trans",
+    "pi_of_joinable",
+    "sort_of_joinable",
+    "substContext_length",
+    "substitution_scope_available",
+    "substitution_inference",
+    "substitution_sort",
+    "substitution_context_valid",
+    "typed_substitution",
+    "head_reduction_weak_head_steps",
+    "weak_head_preserves_scope",
+    "closed_inference_weaken",
+    "delta_preservation",
+    "weak_head_subject_reduction",
+    "weak_head_steps_subject_reduction",
+    "head_reduction_subject_reduction",
+    "literal_beta_subject_reduction",
 )}
 QUINT_TESTS = {
     "emptySemanticHistoryTest", "firstPredecessorIsEmptyTest", "compoundCertificateTest",
@@ -105,7 +154,7 @@ SEED = "20261123"
 def execute(*, output: Path, receipt: dict, build: Path, lean_build: Path, lean: Path,
             lean_flags: list[str], quint: Path, binary: Path, env: dict, run: Callable) -> None:
     lane: dict = {"status": "running", "implementation_refinement": False,
-                  "scope": "certified environments, structural scope, typed context weakening, and complete records"}
+                  "scope": "certified environments, structural scope, typed context weakening, typed substitution, weak-head subject reduction, and complete records"}
     receipt["semantic_environment"] = lane
     model = lean_build / "SemanticEnvironment.olean"
     run([str(lean), *lean_flags, "-o", str(model), "SemanticEnvironment.lean"], lean_build,
@@ -119,6 +168,9 @@ def execute(*, output: Path, receipt: dict, build: Path, lean_build: Path, lean:
     weakening_controls = lean_build / "ContextWeakeningControls.olean"
     run([str(lean), *lean_flags, "-o", str(weakening_controls), "ContextWeakeningControls.lean"], lean_build,
         output, receipt, "context-weakening-controls-lean-build", env=env)
+    substitution_model = lean_build / "TypedSubstitution.olean"
+    run([str(lean), *lean_flags, "-o", str(substitution_model), "TypedSubstitution.lean"], lean_build,
+        output, receipt, "typed-substitution-lean-build", env=env)
     audit = run([str(lean), *lean_flags, "SemanticEnvironmentAudit.lean"], lean_build,
                 output, receipt, "environment-lean-axiom-audit", env=env)
     if f"Semantic environment axiom audit passed: {len(LEAN_OBLIGATIONS)} required theorems without axioms;" not in audit:
@@ -129,6 +181,8 @@ def execute(*, output: Path, receipt: dict, build: Path, lean_build: Path, lean:
                     "compiled_scope_model_sha256": runtime.sha256(scope_model),
                     "compiled_context_weakening_sha256": runtime.sha256(weakening_model),
                     "compiled_context_weakening_controls_sha256": runtime.sha256(weakening_controls),
+                    "compiled_typed_substitution_sha256": runtime.sha256(substitution_model),
+                    "typed_substitution_premise": "TypeNormalization: inferred types and sorted terms in valid contexts normalize",
                     "inferred_field_scope_premise": "closed original values of bindings selected by lookup",
                     "semantic_predicate": "independent HasSort/Infers/Normalizes/Converts judgments and closed, available original syntax",
                     "record_bridge": "exact encoded payloads; lookup correspondence assumes injective name coding",
