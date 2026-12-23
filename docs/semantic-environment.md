@@ -62,10 +62,11 @@ need this premise are formulated without it. Fatal scope or model budget
 exhaustion stops the suffix according to the unchanged typing model. No native
 resource accounting is inferred from the model budget.
 
-The required inventory is **148 named Lean theorems**, including 27 on
+The required inventory is **166 named Lean theorems**, including 27 on
 inferred-field scope, 13 on name domains and the concrete name key, 24 on [typed context weakening](context-weakening.md)
-and its controls, and 47 on [typed substitution and subject reduction](context-weakening.md#typed-substitution-and-subject-reduction).
-Required theorem closures are empty. The gate audits all four namespaces,
+and its controls, 47 on [typed substitution and subject reduction](context-weakening.md#typed-substitution-and-subject-reduction),
+and 18 on the [normalization bridge](normalization.md).
+Required theorem closures are empty. The gate audits all five namespaces,
 including private lemmas. See
 [`SemanticEnvironmentAudit.lean`](../formal/lean/SemanticEnvironmentAudit.lean).
 
@@ -236,6 +237,8 @@ inferred-type sort witness remain open. The
 [typed substitution increment](context-weakening.md#typed-substitution-and-subject-reduction)
 proves confluence of parallel reduction outright, and typed substitution and
 weak-head subject reduction under the explicit `TypeNormalization` premise.
+The [normalization bridge](normalization.md) derives that premise from
+`TypingStrongNormalization`, which remains open.
 
 General native inference/reduction/lookup refinement, serializer correctness,
 cache/resource semantics, parser/compiler trust, and full Lean kernel

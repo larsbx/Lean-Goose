@@ -139,15 +139,16 @@ stored-binding preservation theorem. Lookup correspondence needs a name coding
 injective on the compared names, which the concrete radix-257 `nameKey`
 provides for codes below 257; the older four-action checker is not simulated.
 
-The gate requires 148 Lean theorems, 31 Quint tests, bounded exploration, an
+The gate requires 166 Lean theorems, 31 Quint tests, bounded exploration, an
 exact old-value corruption witness, and 18 native/model histories. Fifteen
 common-reference histories add 69 outcomes per engine. Scope and availability
 hold for all stored fields in certified snapshots. The model defines valid
 binder contexts and proves structural preservation of inferred types.
 Binder insertion preserves exact lifted inference and sort levels. Parallel
 reduction is confluent. Typed substitution and weak-head subject reduction are
-proved under the explicit `TypeNormalization` premise; normalization itself
-remains open.
+proved under the explicit `TypeNormalization` premise. Strong normalization of
+typed terms and their inferred types implies that premise; strong normalization
+itself remains open.
 See [semantic environments](docs/semantic-environment.md).
 
 ### Observable diagnostic interface
