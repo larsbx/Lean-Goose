@@ -15,7 +15,7 @@ from semantic_environment_negative import counterexample
 
 LEAN_SOURCES = {"formal/lean/EnvironmentScope.lean", "formal/lean/SemanticEnvironment.lean",
                 "formal/lean/ContextWeakening.lean", "formal/lean/ContextWeakeningControls.lean",
-                "formal/lean/TypedSubstitution.lean",
+                "formal/lean/TypedSubstitution.lean", "formal/lean/Normalization.lean",
                 "formal/lean/SemanticEnvironmentAudit.lean"}
 QUINT_SOURCES = {"formal/quint/SemanticEnvironment.qnt"}
 IMPLEMENTATIONS = {"tools/check_semantic_environment.py", "tools/semantic_environment_profile.py",
@@ -125,6 +125,25 @@ LEAN_OBLIGATIONS = {"GooseSemanticEnvironment." + name for name in (
     "weak_head_steps_subject_reduction",
     "head_reduction_subject_reduction",
     "literal_beta_subject_reduction",
+)} | {"GooseNormalization." + name for name in (
+    "accessible_of_strongly_normalizing",
+    "available_of_substitute",
+    "context_valid_available",
+    "descends_accessible",
+    "descends_induction",
+    "head_of_accessible",
+    "head_reduction_steps",
+    "inference_available",
+    "inside_step",
+    "lookup_values_available_of_certified",
+    "normalizes_of_accessible",
+    "normalizes_of_strongly_normalizing",
+    "self_application_loop_not_strongly_normalizing",
+    "self_application_loop_steps_to_itself",
+    "subterm_step",
+    "type_normalization_of_strong_normalization",
+    "unknown_constant_has_no_normal_form",
+    "unknown_constant_strongly_normalizing",
 )}
 QUINT_TESTS = {
     "emptySemanticHistoryTest", "firstPredecessorIsEmptyTest", "compoundCertificateTest",
@@ -154,7 +173,7 @@ SEED = "20261123"
 def execute(*, output: Path, receipt: dict, build: Path, lean_build: Path, lean: Path,
             lean_flags: list[str], quint: Path, binary: Path, env: dict, run: Callable) -> None:
     lane: dict = {"status": "running", "implementation_refinement": False,
-                  "scope": "certified environments, structural scope, typed context weakening, typed substitution, weak-head subject reduction, and complete records"}
+                  "scope": "certified environments, structural scope, typed context weakening, typed substitution, weak-head subject reduction, the strong-normalization bridge, and complete records"}
     receipt["semantic_environment"] = lane
     model = lean_build / "SemanticEnvironment.olean"
     run([str(lean), *lean_flags, "-o", str(model), "SemanticEnvironment.lean"], lean_build,
@@ -171,6 +190,9 @@ def execute(*, output: Path, receipt: dict, build: Path, lean_build: Path, lean:
     substitution_model = lean_build / "TypedSubstitution.olean"
     run([str(lean), *lean_flags, "-o", str(substitution_model), "TypedSubstitution.lean"], lean_build,
         output, receipt, "typed-substitution-lean-build", env=env)
+    normalization_model = lean_build / "Normalization.olean"
+    run([str(lean), *lean_flags, "-o", str(normalization_model), "Normalization.lean"], lean_build,
+        output, receipt, "normalization-lean-build", env=env)
     audit = run([str(lean), *lean_flags, "SemanticEnvironmentAudit.lean"], lean_build,
                 output, receipt, "environment-lean-axiom-audit", env=env)
     if f"Semantic environment axiom audit passed: {len(LEAN_OBLIGATIONS)} required theorems without axioms;" not in audit:
@@ -182,7 +204,9 @@ def execute(*, output: Path, receipt: dict, build: Path, lean_build: Path, lean:
                     "compiled_context_weakening_sha256": runtime.sha256(weakening_model),
                     "compiled_context_weakening_controls_sha256": runtime.sha256(weakening_controls),
                     "compiled_typed_substitution_sha256": runtime.sha256(substitution_model),
+                    "compiled_normalization_sha256": runtime.sha256(normalization_model),
                     "typed_substitution_premise": "TypeNormalization: inferred types and sorted terms in valid contexts normalize",
+                    "normalization_premise": "TypingStrongNormalization: typed terms and their inferred types are strongly normalizing; it implies TypeNormalization for certified environments",
                     "inferred_field_scope_premise": "closed original values of bindings selected by lookup",
                     "semantic_predicate": "independent HasSort/Infers/Normalizes/Converts judgments and closed, available original syntax",
                     "record_bridge": "exact encoded payloads; lookup correspondence assumes injective name coding",

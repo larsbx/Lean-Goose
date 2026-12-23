@@ -34,7 +34,8 @@ binder-context validity, record projection, and additional history comparisons.
 The [context weakening proof](context-weakening.md) transports inference, sort
 derivations, and context validity through arbitrary single-binder insertion,
 and its typed substitution section removes a binder under a normalization
-premise. The complete required inventory is **292 Lean theorems and 136 Quint tests**,
+premise. The [normalization bridge](normalization.md) derives that premise from
+strong normalization of typed terms. The complete required inventory is **310 Lean theorems and 136 Quint tests**,
 plus one invariant and one designated negative control per Quint model.
 
 The inventories describe what the gate must execute. They are not a claim that

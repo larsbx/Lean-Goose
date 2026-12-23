@@ -63,7 +63,8 @@ the big-step normalizer admit no parallel step.
 specific normalizer, and a substitution instance of a convertible pair need not
 normalize. `TypeNormalization E` therefore states, as a hypothesis and not an
 axiom, that inferred types and sorted terms in valid contexts have normal forms.
-It is the open roadmap normalization obligation.
+It is the open roadmap normalization obligation. The [normalization bridge](normalization.md)
+derives it from strong normalization of typed terms and their inferred types.
 
 **Substitution and preservation.** Write the source context as
 `newer ++ (A :: outer)` with `k = newer.length`. `substContext r newer`

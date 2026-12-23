@@ -107,13 +107,14 @@ The 44 common-fragment fixtures also compare 59 ordered outcomes per engine
 against the pinned native Lean and OCaml references. Model soundness and finite
 implementation correspondence remain separate claims.
 
-The [semantic-environment lane](docs/semantic-environment.md) requires 148 Lean
+The [semantic-environment lane](docs/semantic-environment.md) requires 166 Lean
 theorems. Each binding has independent typing/conversion derivations in its
 predecessor environment, and every processed snapshot preserves scope and
 availability for all stored fields. Binder-context validity uses the outer
 tail of each entry. [Typed context weakening](docs/context-weakening.md)
 transports inference and sorts under binder insertion. [Typed substitution](docs/context-weakening.md#typed-substitution-and-subject-reduction)
-and weak-head subject reduction hold under an explicit normalization premise.
+and weak-head subject reduction hold under an explicit normalization premise,
+which [strong normalization of typed terms](docs/normalization.md) implies.
 A projection connects
 stored payloads and lookup to the earlier full-record model. The lane runs
 31 Quint tests, an exact

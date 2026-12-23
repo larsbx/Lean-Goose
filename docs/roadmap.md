@@ -58,8 +58,10 @@ original value and its stored inferred field.
 
 ## Ordered next proof work
 
-1. **Normalization.** Discharge `TypeNormalization`: inferred types and sorted
-   terms in valid contexts of certified environments have normal forms. Prove an
+1. **Normalization.** Prove `TypingStrongNormalization`: typed terms and their
+   inferred types in valid contexts of certified environments are strongly
+   normalizing. The [normalization bridge](normalization.md) already derives
+   `TypeNormalization` from it; the plan for the remaining proof is there. Prove an
    inferred-type sort witness. Until then, the typed substitution and subject
    reduction theorems are conditional on that premise.
 2. **Determinacy, conversion and sufficient budgets.** Connect derivations to

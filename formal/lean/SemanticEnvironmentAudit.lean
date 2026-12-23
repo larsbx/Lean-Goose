@@ -1,7 +1,7 @@
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import ContextWeakeningControls
-import TypedSubstitution
+import Normalization
 
 open Lean Elab Command
 
@@ -158,7 +158,25 @@ elab "audit_goose_semantic_environment" : command => do
     ``GooseTypedSubstitution.weak_head_subject_reduction,
     ``GooseTypedSubstitution.weak_head_steps_subject_reduction,
     ``GooseTypedSubstitution.head_reduction_subject_reduction,
-    ``GooseTypedSubstitution.literal_beta_subject_reduction]
+    ``GooseTypedSubstitution.literal_beta_subject_reduction,
+    ``GooseNormalization.accessible_of_strongly_normalizing,
+    ``GooseNormalization.available_of_substitute,
+    ``GooseNormalization.context_valid_available,
+    ``GooseNormalization.descends_accessible,
+    ``GooseNormalization.descends_induction,
+    ``GooseNormalization.head_of_accessible,
+    ``GooseNormalization.head_reduction_steps,
+    ``GooseNormalization.inference_available,
+    ``GooseNormalization.inside_step,
+    ``GooseNormalization.lookup_values_available_of_certified,
+    ``GooseNormalization.normalizes_of_accessible,
+    ``GooseNormalization.normalizes_of_strongly_normalizing,
+    ``GooseNormalization.self_application_loop_not_strongly_normalizing,
+    ``GooseNormalization.self_application_loop_steps_to_itself,
+    ``GooseNormalization.subterm_step,
+    ``GooseNormalization.type_normalization_of_strong_normalization,
+    ``GooseNormalization.unknown_constant_has_no_normal_form,
+    ``GooseNormalization.unknown_constant_strongly_normalizing]
   for name in required do
     match env.find? name with
     | none => throwError "missing semantic_environment obligation: {name}"
@@ -175,7 +193,8 @@ elab "audit_goose_semantic_environment" : command => do
   for (name, info) in env.constants.toList do
     let userName := (privateToUserName? name).getD name
     if (`GooseSemanticEnvironment).isPrefixOf userName || (`GooseEnvironmentScope).isPrefixOf userName ||
-        (`GooseContextWeakening).isPrefixOf userName || (`GooseTypedSubstitution).isPrefixOf userName then
+        (`GooseContextWeakening).isPrefixOf userName || (`GooseTypedSubstitution).isPrefixOf userName ||
+        (`GooseNormalization).isPrefixOf userName then
       declarations := declarations + 1
       if info.isTheorem then theorems := theorems + 1
       let axioms ← collectAxioms name
